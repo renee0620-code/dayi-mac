@@ -38,6 +38,7 @@ enum Shared {
 final class DaYiInputController: IMKInputController {
     private var engine: Engine
     private var shiftAlone = false      // 單按 Shift（中間沒按別的鍵）才切換中英
+    private var marked = false          // 我們目前是否在文件裡放了組字
 
     override init!(server: IMKServer!, delegate: Any!, client inputClient: Any!) {
         engine = Engine(table: Shared.table)
@@ -61,8 +62,11 @@ final class DaYiInputController: IMKInputController {
     private func clear(_ sender: Any!) {
         engine.reset()
         Shared.panel.hide()
-        (sender as? IMKTextInput)?.setMarkedText("", selectionRange: NSRange(location: 0, length: 0),
-                                                 replacementRange: NSRange(location: NSNotFound, length: 0))
+        if marked {
+            (sender as? IMKTextInput)?.setMarkedText("", selectionRange: NSRange(location: 0, length: 0),
+                                                     replacementRange: NSRange(location: NSNotFound, length: 0))
+            marked = false
+        }
     }
 
     override func handle(_ event: NSEvent!, client sender: Any!) -> Bool {
@@ -124,12 +128,14 @@ final class DaYiInputController: IMKInputController {
 
     private func apply(_ out: Output, _ client: IMKTextInput) {
         let none = NSRange(location: NSNotFound, length: 0)
-        if !out.commit.isEmpty { client.insertText(out.commit, replacementRange: none) }
+        if !out.commit.isEmpty { client.insertText(out.commit, replacementRange: none); marked = false }
         if out.composing.isEmpty {
-            client.setMarkedText("", selectionRange: NSRange(location: 0, length: 0), replacementRange: none)
+            // 只清掉「我們自己設的」組字；放行的按鍵絕不碰文件（否則選取的字會被換成空字串）
+            if marked { client.setMarkedText("", selectionRange: NSRange(location: 0, length: 0), replacementRange: none); marked = false }
         } else {
             let s = NSAttributedString(string: out.composing, attributes: [.underlineStyle: NSUnderlineStyle.single.rawValue])
             client.setMarkedText(s, selectionRange: NSRange(location: (out.composing as NSString).length, length: 0), replacementRange: none)
+            marked = true
         }
         if out.candidates.isEmpty { Shared.panel.hide() }
         else { Shared.panel.show(out.candidates, page: out.page, pageCount: out.pageCount, near: client) }

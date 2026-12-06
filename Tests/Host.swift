@@ -50,8 +50,11 @@ final class Del: NSObject, NSApplicationDelegate {
         log += "select \(rc)\n"
         _ = prev
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-            guard NSApp.isActive, self.win.isKeyWindow else { log += "HOST NOT FRONT — 不送鍵\n"; self.finish(); return }
+            for _ in 0..<20 where !self.isFront() { NSApp.activate(ignoringOtherApps: true); self.win.makeKeyAndOrderFront(nil); RunLoop.current.run(until: Date().addingTimeInterval(0.2)) }
+            guard self.isFront() else { log += "HOST NOT FRONT — 不送鍵\n"; self.finish(); return }
             for tok in (env["DAYI_KEYS"] ?? "").split(separator: " ").map(String.init) {
+                // 每個鍵之前都確認宿主還在最前面，被搶走就中止，絕不把鍵送進別人的視窗
+                guard self.isFront() else { log += "中止：焦點被搶走（在 \(tok) 之前）\n"; break }
                 if tok == "WAIT" { usleep(500_000) }
                 else if tok == "TAPSHIFT" { post(56, down: true); usleep(60_000); post(56, down: false); usleep(200_000) }
                 else if tok.hasPrefix("+"), let c = codes[String(tok.dropFirst())] { tap(c, shift: true) }
@@ -63,7 +66,9 @@ final class Del: NSObject, NSApplicationDelegate {
             self.finish()
         }
     }
+    func isFront() -> Bool { NSWorkspace.shared.frontmostApplication?.processIdentifier == getpid() && win.isKeyWindow }
     func finish() {
+        if let back = env["HOST_RESTORE"], let s = src(back) { log += "restore \(TISSelectInputSource(s))\n" }
         let cur = TISCopyCurrentKeyboardInputSource().takeRetainedValue()
         let id = TISGetInputSourceProperty(cur, kTISPropertyInputSourceID).map { Unmanaged<CFString>.fromOpaque($0).takeUnretainedValue() as String } ?? "?"
         log += "current source: \(id)\n"
