@@ -17,26 +17,9 @@
 	<key>InputMethodServerControllerClass</key><string>DaYiInputController</string>
 	<key>InputMethodServerDelegateClass</key><string>DaYiInputController</string>
 	<key>TISInputSourceID</key><string>com.dayimac.inputmethod.DaYi</string>
+	<key>TISIntendedLanguage</key><string>zh-Hant</string>
+	<key>TICapsLockLanguageSwitchCapable</key><true/>
+	<key>tsInputMethodCharacterRepertoireKey</key><array><string>Hant</string></array>
 	<key>tsInputMethodIconFileKey</key><string>icon.tiff</string>
-	<key>ComponentInputModeDict</key>
-	<dict>
-		<key>tsInputModeListKey</key>
-		<dict>
-			<key>com.dayimac.inputmethod.DaYi.Hant</key>
-			<dict>
-				<key>TISInputSourceID</key><string>com.dayimac.inputmethod.DaYi.Hant</string>
-				<key>TISIntendedLanguage</key><string>zh-Hant</string>
-				<key>tsInputModeCharacterRepertoireKey</key><array><string>Hant</string></array>
-				<key>tsInputModeDefaultStateKey</key><true/>
-				<key>tsInputModeIsVisibleKey</key><true/>
-				<key>tsInputModeMenuIconFileKey</key><string>icon.tiff</string>
-				<key>tsInputModePaletteIconFileKey</key><string>icon.tiff</string>
-				<key>tsInputModePrimaryInputModeKey</key><true/>
-				<key>tsInputModeScriptKey</key><string>smTradChinese</string>
-			</dict>
-		</dict>
-		<key>tsVisibleInputModeOrderedArrayKey</key>
-		<array><string>com.dayimac.inputmethod.DaYi.Hant</string></array>
-	</dict>
 </dict>
 </plist>
