@@ -47,12 +47,16 @@ final class DaYiInputController: IMKInputController {
     }
 
     override func recognizedEvents(_ sender: Any!) -> Int {
-        Int(NSEvent.EventTypeMask([.keyDown, .flagsChanged]).rawValue)
+        // 收滑鼠按下：按住 Shift 點滑鼠（例如延伸選取）不能被當成「單按 Shift」而切到英文
+        Int(NSEvent.EventTypeMask([.keyDown, .flagsChanged, .leftMouseDown, .rightMouseDown, .otherMouseDown]).rawValue)
     }
 
     override func activateServer(_ sender: Any!) {
+        // 每次切進大易（換輸入法或換 App）一律從中文開始：英文模式只是暫時的，
+        // 否則某次誤觸 Shift 之後，切回大易永遠打出英文、看起來像切不過去
+        Shared.english = false
         engine = Engine(table: Shared.table)
-        engine.english = Shared.english
+        engine.english = false
         clear(sender)
     }
 
@@ -79,6 +83,7 @@ final class DaYiInputController: IMKInputController {
             shiftAlone = false
             return handleKey(event, client)
         default:
+            shiftAlone = false      // 滑鼠按下
             return false
         }
     }
